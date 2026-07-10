@@ -1,4 +1,9 @@
+"use client";
+
+import { useEffect } from "react";
 import { Film } from "lucide-react";
+
+import { useBackgroundMusic } from "@/features/audio/components/BackgroundMusicProvider";
 
 import type { VideoContentBlock } from "../../model/letter";
 
@@ -9,6 +14,21 @@ interface VideoBlockProps {
 export function VideoBlock({
   block,
 }: VideoBlockProps) {
+  const {
+    pauseForMedia,
+    resumeAfterMedia,
+  } = useBackgroundMusic();
+
+  /*
+   * Si la carta se cierra mientras el video
+   * está reproduciéndose, restablece la música.
+   */
+  useEffect(() => {
+    return () => {
+      void resumeAfterMedia();
+    };
+  }, [resumeAfterMedia]);
+
   return (
     <section>
       <header className="mb-6">
@@ -37,15 +57,28 @@ export function VideoBlock({
           playsInline
           preload="metadata"
           poster={block.poster}
-          className="aspect-video w-full object-contain"
+          className="aspect-video w-full bg-black object-contain"
           aria-label={block.title}
+          onPlay={() => {
+            pauseForMedia();
+          }}
+          onPause={() => {
+            void resumeAfterMedia();
+          }}
+          onEnded={() => {
+            void resumeAfterMedia();
+          }}
         >
           <source
             src={block.src}
-            type={block.mimeType ?? "video/mp4"}
+            type={
+              block.mimeType ??
+              "video/mp4"
+            }
           />
 
-          Tu navegador no permite reproducir este video.
+          Tu navegador no permite reproducir
+          este video.
         </video>
       </div>
 

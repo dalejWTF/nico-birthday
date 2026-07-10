@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 
 import { SecretLetterDialog } from "@/features/secret-letter/components/SecretLetterDialog";
+import { useBackgroundMusic } from "@/features/audio/components/BackgroundMusicProvider";
 
 import { loveLetters } from "../data/letters";
 import type { LoveLetter } from "../model/letter";
@@ -24,22 +25,25 @@ export function LoveLettersExperience() {
   const [isEnvelopeOpen, setIsEnvelopeOpen] =
     useState(false);
 
+  const { playMusic } =
+    useBackgroundMusic();
+
   const deckIsVisible =
     envelopeStage === "opened";
 
   const headerContent = deckIsVisible
     ? {
-        eyebrow: "UN REGALO PARA TI",
-        title: "Cartas de nuestra historia",
-        description:
-          "Desliza para recorrer nuestros recuerdos y toca una carta para descubrir lo que guarda.",
-      }
+      eyebrow: "UN REGALO PARA TI",
+      title: "Cartas de nuestra historia",
+      description:
+        "Desliza para recorrer nuestros recuerdos y toca una carta para descubrir lo que guarda.",
+    }
     : {
-        eyebrow: "FELIZ CUMPLEAÑOS, MI AMOR",
-        title: "Tengo algo para ti",
-        description:
-          "Preparé este pequeño regalo para recordar algunos de los momentos más importantes de nuestra historia.",
-      };
+      eyebrow: "FELIZ CUMPLEAÑOS, MI AMOR",
+      title: "Tengo algo para ti",
+      description:
+        "Preparé este pequeño regalo para recordar algunos de los momentos más importantes de nuestra historia.",
+    };
 
   /*
    * Bloquea el scroll de la página cuando una carta
@@ -144,6 +148,7 @@ export function LoveLettersExperience() {
           isOpen={isEnvelopeOpen}
           onOpen={() => {
             setIsEnvelopeOpen(true);
+            void playMusic();
           }}
           onStageChange={setEnvelopeStage}
         >
@@ -158,7 +163,7 @@ export function LoveLettersExperience() {
       <AnimatePresence mode="wait">
         {selectedLetter &&
           (selectedLetter.access ===
-          "public" ? (
+            "public" ? (
             <LetterDialog
               key={selectedLetter.id}
               letter={selectedLetter}

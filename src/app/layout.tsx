@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Manrope } from "next/font/google";
+import { BackgroundMusicProvider } from "@/features/audio/components/BackgroundMusicProvider";
+
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -33,7 +35,9 @@ export default function RootLayout({
       <body
         className={`${cormorant.variable} ${manrope.variable} antialiased`}
       >
-        {children}
+        <BackgroundMusicProvider>
+          {children}
+        </BackgroundMusicProvider>
       </body>
     </html>
   );
