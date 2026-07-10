@@ -4,11 +4,11 @@ import Image from "next/image";
 import { CalendarDays, Heart, X } from "lucide-react";
 import { motion } from "motion/react";
 
-import type { LoveLetter } from "../model/letter";
+import type { PublicLoveLetter } from "../model/letter";
 import { LetterContentRenderer } from "./LetterContentRenderer";
 
 interface LetterDialogProps {
-  letter: LoveLetter;
+  letter: PublicLoveLetter;
   onClose: () => void;
 }
 

@@ -3,6 +3,7 @@ import type { LoveLetter } from "../model/letter";
 export const loveLetters: LoveLetter[] = [
   {
     id: "nuestra-linea-de-tiempo",
+    access: "public",
     number: 1,
     title: "Cómo llegamos hasta aquí",
     subtitle: "Los momentos que construyeron nuestra historia",
@@ -50,6 +51,7 @@ export const loveLetters: LoveLetter[] = [
   },
   {
     id: "nuestra-aventura",
+    access: "public",
     number: 2,
     title: "Una aventura para recordar",
     subtitle: "Un viaje que quisiera volver a vivir contigo",
@@ -84,6 +86,7 @@ export const loveLetters: LoveLetter[] = [
   },
   {
     id: "nuestro-matrimonio",
+    access: "public",
     number: 3,
     title: "El día que elegimos para siempre",
     subtitle: "Recuerdos de nuestro matrimonio",
@@ -123,5 +126,15 @@ export const loveLetters: LoveLetter[] = [
     ],
     finalPhrase:
       "Aquel día dije sí, pero sigo eligiéndote todos los días.",
+  },
+  {
+    id: "carta-secreta",
+    access: "secret",
+    secretId: "birthday-letter",
+    number: 5,
+    title: "Solo para ti",
+    subtitle: "Hay palabras que únicamente tú debes leer",
+    date: "Una carta desde mi corazón",
+    coverImage: "/photos/covers/secret-letter.webp",
   },
 ];

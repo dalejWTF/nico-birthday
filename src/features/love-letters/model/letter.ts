@@ -1,14 +1,27 @@
-export interface LoveLetter {
+export interface LetterBase {
   id: string;
   number: number;
   title: string;
   subtitle: string;
   date: string;
   coverImage: string;
+}
+
+export interface PublicLoveLetter extends LetterBase {
+  access: "public";
   introduction: string;
   content: LetterContentBlock[];
   finalPhrase?: string;
 }
+
+export interface SecretLoveLetter extends LetterBase {
+  access: "secret";
+  secretId: string;
+}
+
+export type LoveLetter =
+  | PublicLoveLetter
+  | SecretLoveLetter;
 
 export type LetterContentBlock =
   | TextContentBlock

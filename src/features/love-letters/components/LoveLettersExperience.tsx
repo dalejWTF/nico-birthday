@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 
+import { SecretLetterDialog } from "@/features/secret-letter/components/SecretLetterDialog";
+
 import { loveLetters } from "../data/letters";
 import type { LoveLetter } from "../model/letter";
 
@@ -74,14 +76,25 @@ export function LoveLettersExperience() {
         />
       </main>
 
-      <AnimatePresence>
-        {selectedLetter && (
-          <LetterDialog
-            key={selectedLetter.id}
-            letter={selectedLetter}
-            onClose={() => setSelectedLetter(null)}
-          />
-        )}
+      <AnimatePresence mode="wait">
+        {selectedLetter &&
+          (selectedLetter.access === "public" ? (
+            <LetterDialog
+              key={selectedLetter.id}
+              letter={selectedLetter}
+              onClose={() =>
+                setSelectedLetter(null)
+              }
+            />
+          ) : (
+            <SecretLetterDialog
+              key={selectedLetter.id}
+              letter={selectedLetter}
+              onClose={() =>
+                setSelectedLetter(null)
+              }
+            />
+          ))}
       </AnimatePresence>
     </>
   );
