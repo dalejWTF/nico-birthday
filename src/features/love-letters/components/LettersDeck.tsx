@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-
 import { CardStackSwiper } from "@/shared/ui/swiper/CardStackSwiper";
 
 import type { LoveLetter } from "../model/letter";
@@ -27,7 +26,7 @@ export function LettersDeck({
   }
 
   return (
-    <section className="relative z-10">
+    <section className="flex w-full flex-col items-center">
       <div className="h-[510px] w-[340px] max-w-[90vw] sm:h-[560px] sm:w-[390px]">
         <CardStackSwiper
           items={letters}
