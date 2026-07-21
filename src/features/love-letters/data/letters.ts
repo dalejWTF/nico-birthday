@@ -10,52 +10,52 @@ export const loveLetters: LoveLetter[] = [
     date: "Desde que nos conocimos",
     coverImage: "/photos/covers/timeline-cover.webp",
     introduction:
-      "Todo comenzó con una conversación que parecía sencilla.",
+      "Todo comenzó con una conversación random cuando pensábamos que  ese sentir era individual",
     content: [
       {
         id: "historia-principal",
         type: "timeline",
-        title: "Nuestra línea de tiempo",
+        title: "Como se dió todo?",
         description:
-          "Cada recuerdo fue formando la historia que hoy compartimos.",
+          "Pues fue tan rápido y perfecto que no hay manera de explicar, así que vamos narrándola mientras ambos recordamos cada momento vivido",
         items: [
           {
             id: "primer-mensaje",
-            date: "14 de febrero de 2021",
-            title: "El primer mensaje",
+            date: "19 de octubre de 2023",
+            title: "La tesis y Julio",
             description:
-              "En ese momento no imaginábamos todo lo que vendría después.",
-            image: "/photos/timeline/01-primer-mensaje.webp",
+              "En ese momento no imaginábamos todo lo que vendría después. No entendíamos como una frase cualquiera de un sentir, podía mover los hilos del destino para hacernos unir sin tener conocimiento de como se darian las cosas.",
+            image: "/photos/timeline/primermensaje.webp",
           },
           {
             id: "primera-salida",
-            date: "20 de marzo de 2021",
-            title: "Nuestra primera salida",
+            date: "4 de noviembre de 2023",
+            title: "Basket, la excusa perfecta",
             description:
-              "Un día sencillo que terminó convirtiéndose en un recuerdo importante.",
-            image: "/photos/timeline/02-primera-salida.webp",
+              "La pasión de un deporte que nos unió y nos permitió conocernos mejor. Ese día descubrimos que teníamos mucho en común y que nuestra conexión iba más allá de lo superficial.",
+            image: "/photos/timeline/comonovio.webp",
           },
           {
-            id: "matrimonio",
-            date: "Fecha del matrimonio",
-            title: "El día que dijimos sí",
+            id: "pedir-whatsapp",
+            date: "10 de noviembre de 2023",
+            title: "El helado que nunca llegó",
             description:
-              "El inicio de uno de los capítulos más hermosos de nuestra historia.",
-            image: "/photos/timeline/03-matrimonio.webp",
+              "La jugada maestra para poder tener tu whatsapp y asi poder escribirte y estar mas conectado contigo. El helado y el Zaymi de tapadera para que me lo des y así poder tener tu contacto.",
+            image: "/photos/timeline/whatsapp.webp",
           },
         ],
       },
     ],
     finalPhrase:
-      "Nuestra historia todavía tiene muchas fechas por descubrir.",
+      "Esto sería el inicio de esta aventura y de la historia que nunca tendrá un fin.",
   },
   {
     id: "nuestra-aventura",
     access: "public",
     number: 2,
-    title: "Una aventura para recordar",
-    subtitle: "Un viaje que quisiera volver a vivir contigo",
-    date: "Fecha de la aventura",
+    title: "El canelazo y el público que alentaba al primer beso",
+    subtitle: "Como olvidar ese momento que nos unió para siempre",
+    date: "24 de noviembre de 2023",
     coverImage: "/photos/covers/adventure-cover.webp",
     introduction:
       "No solamente recuerdo el lugar, recuerdo la felicidad de compartirlo contigo.",
@@ -74,8 +74,8 @@ export const loveLetters: LoveLetter[] = [
         title: "Nuestra aventura",
         description:
           "Un pequeño recuerdo de uno de los caminos que recorrimos juntos.",
-        src: "/videos/nuestra-aventura.mp4",
-        poster: "/photos/videos/aventura-poster.webp",
+        src: "/videos/primer-beso.mp4",
+        poster: "/photos/videos/portada-beso.webp",
         mimeType: "video/mp4",
         caption:
           "El lugar era hermoso, pero mi parte favorita eras tú.",
