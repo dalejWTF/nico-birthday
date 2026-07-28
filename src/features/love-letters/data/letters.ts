@@ -1,3 +1,5 @@
+import { romanticExtraLetter } from "./romantic-extra-letter";
+
 import type { LoveLetter } from "../model/letter";
 
 export const loveLetters: LoveLetter[] = [
@@ -127,6 +129,7 @@ export const loveLetters: LoveLetter[] = [
     finalPhrase:
       "Aquel día dije sí, pero sigo eligiéndote todos los días.",
   },
+  romanticExtraLetter,
   {
     id: "carta-secreta",
     access: "secret",

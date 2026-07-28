@@ -27,7 +27,12 @@ export type LetterContentBlock =
   | TextContentBlock
   | TimelineContentBlock
   | VideoContentBlock
-  | GalleryContentBlock;
+  | GalleryContentBlock
+  | RelationshipCounterContentBlock
+  | AudioContentBlock
+  | ReasonsContentBlock
+  | MemoryMapContentBlock
+  | PromisesContentBlock;
 
 export interface TextContentBlock {
   id: string;
@@ -76,4 +81,69 @@ export interface GalleryImage {
   src: string;
   alt: string;
   caption?: string;
+}
+
+export interface RelationshipCounterContentBlock {
+  id: string;
+  type: "relationship-counter";
+  title: string;
+  description?: string;
+  startDate: string;
+  finalPhrase?: string;
+}
+
+export interface AudioContentBlock {
+  id: string;
+  type: "audio";
+  title: string;
+  description?: string;
+  src: string;
+  poster?: string;
+  finalMessage?: string;
+}
+
+export interface ReasonItem {
+  id: string;
+  text: string;
+}
+
+export interface ReasonsContentBlock {
+  id: string;
+  type: "reasons";
+  title: string;
+  description?: string;
+  reasons: ReasonItem[];
+  completionMessage?: string;
+}
+
+export interface MemoryPoint {
+  id: string;
+  date: string;
+  title: string;
+  place: string;
+  description: string;
+  image?: string;
+}
+
+export interface MemoryMapContentBlock {
+  id: string;
+  type: "memory-map";
+  title: string;
+  description?: string;
+  memories: MemoryPoint[];
+}
+
+export interface PromiseItem {
+  id: string;
+  title: string;
+  description: string;
+}
+
+export interface PromisesContentBlock {
+  id: string;
+  type: "promises";
+  title: string;
+  description?: string;
+  promises: PromiseItem[];
+  closingMessage?: string;
 }

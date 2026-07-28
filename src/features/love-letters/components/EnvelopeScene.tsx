@@ -1,7 +1,12 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useEffect, useState } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import Image from "next/image";
 import confetti from "canvas-confetti";
 import {
   AnimatePresence,
@@ -17,17 +22,13 @@ export type EnvelopeStage =
 interface EnvelopeSceneProps {
   isOpen: boolean;
   onOpen: () => void;
-  onStageChange?: (stage: EnvelopeStage) => void;
+  onStageChange?: (
+    stage: EnvelopeStage,
+  ) => void;
   children: ReactNode;
 }
 
 const OPENING_DURATION_MS = 1_100;
-
-/**
- * Evita que React Strict Mode muestre dos veces
- * el confeti inicial durante el desarrollo.
- */
-let birthdayConfettiShown = false;
 
 export function EnvelopeScene({
   isOpen,
@@ -42,43 +43,29 @@ export function EnvelopeScene({
     useReducedMotion(),
   );
 
+  const confettiTimerRef =
+    useRef<number | null>(null);
+
+  const confettiScheduledRef =
+    useRef(false);
+
   const confettiEnabled =
-    process.env.NEXT_PUBLIC_ENABLE_CONFETTI !==
+    process.env
+      .NEXT_PUBLIC_ENABLE_CONFETTI !==
     "false";
 
+  /*
+   * Notifica al componente padre el estado
+   * actual del sobre.
+   */
   useEffect(() => {
     onStageChange?.(stage);
   }, [stage, onStageChange]);
 
-  /**
-   * Confeti inicial después de que el sobre
-   * termina su animación de entrada.
-   */
-  useEffect(() => {
-    if (
-      !confettiEnabled ||
-      reduceMotion ||
-      birthdayConfettiShown
-    ) {
-      return;
-    }
-
-    const timer = window.setTimeout(() => {
-      if (birthdayConfettiShown) {
-        return;
-      }
-
-      birthdayConfettiShown = true;
-      launchBirthdayConfetti();
-    }, 850);
-
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [confettiEnabled, reduceMotion]);
-
-  /**
-   * Secuencia de apertura del sobre.
+  /*
+   * Controla la secuencia:
+   *
+   * closed -> opening -> opened
    */
   useEffect(() => {
     if (!isOpen) {
@@ -101,6 +88,51 @@ export function EnvelopeScene({
     };
   }, [isOpen, reduceMotion]);
 
+  /*
+   * Limpia el temporizador del confeti cuando
+   * se desmonta el componente.
+   */
+  useEffect(() => {
+    return () => {
+      if (confettiTimerRef.current !== null) {
+        window.clearTimeout(
+          confettiTimerRef.current,
+        );
+      }
+    };
+  }, []);
+
+  /*
+   * Esta función solamente se ejecuta después
+   * de una pulsación real sobre el sobre.
+   */
+  function handleUserOpen() {
+    if (stage !== "closed") {
+      return;
+    }
+
+    onOpen();
+
+    if (
+      !confettiEnabled ||
+      reduceMotion ||
+      confettiScheduledRef.current
+    ) {
+      return;
+    }
+
+    confettiScheduledRef.current = true;
+
+    /*
+     * Espera a que termine la animación del
+     * sobre antes de mostrar el confeti.
+     */
+    confettiTimerRef.current =
+      window.setTimeout(() => {
+        launchBirthdayConfetti();
+      }, OPENING_DURATION_MS + 150);
+  }
+
   return (
     <section className="relative flex min-h-[360px] w-full items-center justify-center">
       <AnimatePresence mode="wait">
@@ -109,8 +141,8 @@ export function EnvelopeScene({
             key="envelope"
             initial={{
               opacity: 0,
-              y: 24,
-              scale: 0.96,
+              y: 28,
+              scale: 0.94,
             }}
             animate={{
               opacity: 1,
@@ -119,23 +151,23 @@ export function EnvelopeScene({
             }}
             exit={{
               opacity: 0,
-              y: -24,
-              scale: 0.94,
+              y: -30,
+              scale: 0.92,
               filter: reduceMotion
                 ? "blur(0px)"
-                : "blur(5px)",
+                : "blur(6px)",
             }}
             transition={{
               duration: reduceMotion
                 ? 0.1
-                : 0.45,
+                : 0.55,
               ease: [0.22, 1, 0.36, 1],
             }}
             className="flex w-full justify-center"
           >
             <EnvelopeArtwork
               stage={stage}
-              onOpen={onOpen}
+              onOpen={handleUserOpen}
               reduceMotion={reduceMotion}
             />
           </motion.div>
@@ -145,7 +177,9 @@ export function EnvelopeScene({
             initial={{
               opacity: 0,
               y: reduceMotion ? 0 : 45,
-              scale: reduceMotion ? 1 : 0.95,
+              scale: reduceMotion
+                ? 1
+                : 0.95,
               filter: reduceMotion
                 ? "blur(0px)"
                 : "blur(8px)",
@@ -162,7 +196,7 @@ export function EnvelopeScene({
             transition={{
               duration: reduceMotion
                 ? 0.1
-                : 0.65,
+                : 0.7,
               ease: [0.22, 1, 0.36, 1],
             }}
             className="flex w-full justify-center"
@@ -176,7 +210,10 @@ export function EnvelopeScene({
 }
 
 interface EnvelopeArtworkProps {
-  stage: Exclude<EnvelopeStage, "opened">;
+  stage: Exclude<
+    EnvelopeStage,
+    "opened"
+  >;
   onOpen: () => void;
   reduceMotion: boolean;
 }
@@ -186,88 +223,118 @@ function EnvelopeArtwork({
   onOpen,
   reduceMotion,
 }: EnvelopeArtworkProps) {
-  const isOpening = stage === "opening";
+  const [isHovered, setIsHovered] =
+    useState(false);
+
+  const [isFocused, setIsFocused] =
+    useState(false);
+
+  const isOpening =
+    stage === "opening";
+
+  /*
+   * Se agita mientras:
+   *
+   * - No se está abriendo.
+   * - El usuario no tiene activado reducir movimiento.
+   * - No existe hover.
+   * - No tiene foco de teclado.
+   */
+  const shouldShake =
+    !isOpening &&
+    !reduceMotion &&
+    !isHovered &&
+    !isFocused;
 
   function handleOpen() {
-    if (!isOpening) {
-      onOpen();
+    if (isOpening) {
+      return;
     }
+
+    onOpen();
   }
 
   return (
-    <motion.button
-      type="button"
-      onClick={handleOpen}
-      disabled={isOpening}
-      aria-label="Abrir sobre con las cartas"
-      aria-busy={isOpening}
-      whileHover={
-        !isOpening && !reduceMotion
-          ? {
-              y: -5,
-              scale: 1.01,
-            }
-          : undefined
-      }
-      whileTap={
-        !isOpening && !reduceMotion
-          ? {
-              scale: 0.98,
-            }
-          : undefined
-      }
+    <div
       className="
         relative
-        h-[310px]
-        w-[360px]
+        flex
+        h-[340px]
+        w-[380px]
         max-w-[94vw]
-        touch-manipulation
-        border-0
-        bg-transparent
-        p-0
-        outline-none
-        focus-visible:rounded-[2rem]
-        focus-visible:ring-4
-        focus-visible:ring-[var(--wine)]/20
-        disabled:cursor-default
+        items-center
+        justify-center
       "
     >
-      {/* Destello durante la apertura */}
+      {/* Resplandor trasero */}
       <motion.div
         aria-hidden="true"
         initial={false}
         animate={
           isOpening
             ? {
-                opacity: [0, 0.65, 0],
-                scale: [0.75, 1.25, 1.6],
+                opacity: [
+                  0.15,
+                  0.85,
+                  0,
+                ],
+                scale: [
+                  0.8,
+                  1.3,
+                  1.8,
+                ],
               }
-            : {
-                opacity: 0,
-                scale: 0.75,
-              }
+            : shouldShake
+              ? {
+                  opacity: [
+                    0.12,
+                    0.38,
+                    0.12,
+                  ],
+                  scale: [
+                    0.92,
+                    1.08,
+                    0.92,
+                  ],
+                }
+              : {
+                  opacity: 0.16,
+                  scale: 1,
+                }
         }
-        transition={{
-          duration: reduceMotion ? 0.1 : 0.85,
-          times: [0, 0.5, 1],
-          ease: "easeOut",
-        }}
+        transition={
+          isOpening
+            ? {
+                duration: reduceMotion
+                  ? 0.1
+                  : 0.9,
+                ease: "easeOut",
+              }
+            : shouldShake
+              ? {
+                  duration: 2,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }
+              : {
+                  duration: 0.25,
+                }
+        }
         className="
           pointer-events-none
           absolute
           left-1/2
           top-1/2
-          z-0
           size-[320px]
           -translate-x-1/2
           -translate-y-1/2
           rounded-full
-          bg-[radial-gradient(circle,rgba(255,255,255,0.95)_0%,rgba(239,212,193,0.42)_40%,transparent_72%)]
+          bg-[radial-gradient(circle,rgba(255,255,255,0.95)_0%,rgba(239,212,193,0.48)_40%,transparent_72%)]
           blur-xl
         "
       />
 
-      {/* Sombra inferior: shadow off */}
+      {/* Sombra inferior */}
       <motion.div
         aria-hidden="true"
         initial={false}
@@ -275,383 +342,285 @@ function EnvelopeArtwork({
           isOpening
             ? {
                 opacity: 0,
-                scaleX: 0.58,
-                scaleY: 0.6,
-                filter: "blur(34px)",
+                scaleX: 0.5,
+                filter: "blur(32px)",
               }
-            : {
-                opacity: 0.22,
-                scaleX: 1,
-                scaleY: 1,
-                filter: "blur(20px)",
-              }
+            : shouldShake
+              ? {
+                  opacity: [
+                    0.2,
+                    0.3,
+                    0.2,
+                  ],
+                  scaleX: [
+                    0.94,
+                    1.05,
+                    0.94,
+                  ],
+                  filter: "blur(20px)",
+                }
+              : {
+                  opacity: 0.25,
+                  scaleX: 1,
+                  filter: "blur(20px)",
+                }
         }
-        transition={{
-          duration: reduceMotion ? 0.1 : 0.58,
-          ease: "easeOut",
-        }}
+        transition={
+          isOpening
+            ? {
+                duration: 0.5,
+              }
+            : shouldShake
+              ? {
+                  duration: 2,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }
+              : {
+                  duration: 0.25,
+                }
+        }
         className="
           pointer-events-none
           absolute
-          bottom-2
+          bottom-7
           left-1/2
-          z-0
           h-10
-          w-[76%]
+          w-[70%]
           -translate-x-1/2
           rounded-full
           bg-[#4d302a]
         "
       />
 
-      {/* Conjunto completo del sobre */}
+      {/*
+       * Este contenedor controla únicamente
+       * la agitación y la salida.
+       */}
       <motion.div
         initial={false}
         animate={
           isOpening
             ? {
-                y: -8,
-                scale: 0.98,
+                opacity: [
+                  1,
+                  1,
+                  0,
+                ],
+                scale: [
+                  1,
+                  1.1,
+                  0.78,
+                ],
+                y: [
+                  0,
+                  -15,
+                  -55,
+                ],
+                rotate: [
+                  0,
+                  1,
+                  -6,
+                ],
+                x: 0,
               }
-            : {
-                y: 0,
-                scale: 1,
-              }
-        }
-        transition={{
-          duration: reduceMotion ? 0.1 : 0.75,
-          ease: [0.22, 1, 0.36, 1],
-        }}
-        className="absolute inset-0 z-10"
-      >
-        {/* Cuerpo rectangular base */}
-        <motion.div
-          initial={false}
-          animate={
-            isOpening
+            : shouldShake
               ? {
-                  opacity: [1, 1, 0],
-                  y: [0, 0, 12],
-                  scale: [1, 1, 0.97],
-                  boxShadow:
-                    "0 0 0 rgba(72,42,33,0)",
-                }
-              : {
-                  opacity: 1,
+                  x: [
+                    0,
+                    -9,
+                    9,
+                    -7,
+                    7,
+                    -4,
+                    4,
+                    0,
+                  ],
+                  rotate: [
+                    0,
+                    -3,
+                    3,
+                    -2.3,
+                    2.3,
+                    -1,
+                    1,
+                    0,
+                  ],
                   y: 0,
                   scale: 1,
-                  boxShadow:
-                    "0 24px 65px rgba(72,42,33,0.17)",
-                }
-          }
-          transition={{
-            duration: reduceMotion ? 0.1 : 1,
-            times: [0, 0.7, 1],
-            ease: [0.22, 1, 0.36, 1],
-          }}
-          className="
-            absolute
-            bottom-0
-            left-1/2
-            z-20
-            h-[172px]
-            w-[320px]
-            -translate-x-1/2
-            overflow-hidden
-            rounded-[1.8rem]
-            border
-            border-[#d8bfaa]
-            bg-[#ead7c4]
-          "
-        >
-          {/* Iluminación del papel */}
-          <div
-            aria-hidden="true"
-            className="
-              pointer-events-none
-              absolute
-              inset-0
-              bg-[linear-gradient(180deg,rgba(255,255,255,0.35),rgba(255,255,255,0.03))]
-            "
-          />
-
-          {/* Textura de papel */}
-          <div
-            aria-hidden="true"
-            className="
-              pointer-events-none
-              absolute
-              inset-0
-              opacity-20
-              [background-image:radial-gradient(rgba(105,73,55,0.16)_0.7px,transparent_0.7px)]
-              [background-size:12px_12px]
-            "
-          />
-        </motion.div>
-
-        {/* Solapa posterior */}
-        <motion.div
-          initial={false}
-          animate={
-            isOpening
-              ? {
-                  rotateX: -170,
-                  opacity: [1, 1, 0],
-                }
-              : {
-                  rotateX: 0,
                   opacity: 1,
                 }
-          }
-          transition={{
-            duration: reduceMotion ? 0.1 : 0.82,
-            times: [0, 0.7, 1],
-            ease: [0.22, 1, 0.36, 1],
-          }}
-          style={{
-            transformPerspective: 1_200,
-            transformStyle: "preserve-3d",
-            backfaceVisibility: "hidden",
-          }}
-          className="
-            absolute
-            bottom-[50px]
-            left-1/2
-            z-30
-            h-[124px]
-            w-[320px]
-            -translate-x-1/2
-            origin-top
-          "
-        >
-          <svg
-            viewBox="0 0 320 124"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-            className="
-              h-full
-              w-full
-              overflow-visible
-              drop-shadow-[0_3px_7px_rgba(72,42,33,0.05)]
-            "
-          >
-            <defs>
-              <linearGradient
-                id="envelope-flap-gradient"
-                x1="0"
-                y1="0"
-                x2="0"
-                y2="1"
-              >
-                <stop
-                  offset="0%"
-                  stopColor="#f3e4d6"
-                />
-
-                <stop
-                  offset="100%"
-                  stopColor="#ead5c2"
-                />
-              </linearGradient>
-            </defs>
-
-            <path
-              d="
-                M 24 0
-                H 296
-                Q 320 0 320 24
-                L 320 44
-                L 160 124
-                L 0 44
-                L 0 24
-                Q 0 0 24 0
-                Z
-              "
-              fill="url(#envelope-flap-gradient)"
-              stroke="#d8bfaa"
-              strokeWidth="1.2"
-              strokeLinejoin="round"
-            />
-
-            <path
-              d="
-                M 25 2
-                H 295
-                Q 316 2 317 23
-              "
-              fill="none"
-              stroke="rgba(255,255,255,0.55)"
-              strokeWidth="1.2"
-              strokeLinecap="round"
-            />
-          </svg>
-        </motion.div>
-
-        {/*
-         * Bolsillo frontal.
-         *
-         * Es hermano de la solapa y utiliza z-[35],
-         * por lo que cubre la parte inferior de esta.
-         */}
-        <motion.div
-          aria-hidden="true"
-          initial={false}
-          animate={
-            isOpening
-              ? {
-                  opacity: [1, 1, 0],
-                  y: [0, 0, 10],
-                  scale: [1, 1, 0.98],
-                }
               : {
-                  opacity: 1,
-                  y: 0,
-                  scale: 1,
-                }
-          }
-          transition={{
-            duration: reduceMotion ? 0.1 : 1,
-            times: [0, 0.7, 1],
-            ease: [0.22, 1, 0.36, 1],
-          }}
-          className="
-            pointer-events-none
-            absolute
-            bottom-0
-            left-1/2
-            z-[35]
-            h-[172px]
-            w-[320px]
-            -translate-x-1/2
-            overflow-hidden
-            rounded-[1.8rem]
-          "
-        >
-          <div
-            className="absolute inset-0 bg-[#dfc8b1]"
-            style={{
-              clipPath:
-                "polygon(0% 100%, 0% 0%, 50% 60%, 100% 0%, 100% 100%)",
-            }}
-          />
-
-          <div
-            className="absolute inset-0 opacity-25"
-            style={{
-              clipPath:
-                "polygon(0% 100%, 0% 0%, 50% 60%, 100% 0%, 100% 100%)",
-              background:
-                "linear-gradient(180deg, rgba(255,255,255,0.22), rgba(255,255,255,0))",
-            }}
-          />
-        </motion.div>
-
-        {/* Sello DN centrado en el cuerpo del sobre */}
-        <motion.div
-          initial={false}
-          animate={
-            isOpening
-              ? {
-                  scale: 0.65,
-                  opacity: 0,
-                  y: -16,
-                  rotate: -8,
-                }
-              : {
-                  scale: 1,
-                  opacity: 1,
-                  y: 0,
+                  x: 0,
                   rotate: 0,
+                  y: 0,
+                  scale: 1,
+                  opacity: 1,
                 }
+        }
+        transition={
+          isOpening
+            ? {
+                duration: reduceMotion
+                  ? 0.1
+                  : 0.95,
+                times: [0, 0.45, 1],
+                ease: [
+                  0.22,
+                  1,
+                  0.36,
+                  1,
+                ],
+              }
+            : shouldShake
+              ? {
+                  duration: 0.72,
+                  repeat: Infinity,
+                  repeatDelay: 0.85,
+                  ease: "easeInOut",
+                }
+              : {
+                  duration: 0.2,
+                  ease: "easeOut",
+                }
+        }
+        className="relative z-10"
+      >
+        {/*
+         * Este botón controla únicamente
+         * hover, foco y pulsación.
+         */}
+        <motion.button
+          type="button"
+          onClick={handleOpen}
+          onHoverStart={() => {
+            setIsHovered(true);
+          }}
+          onHoverEnd={() => {
+            setIsHovered(false);
+          }}
+          onFocus={() => {
+            setIsFocused(true);
+          }}
+          onBlur={() => {
+            setIsFocused(false);
+          }}
+          disabled={isOpening}
+          aria-label="Abrir sobre con las cartas"
+          aria-busy={isOpening}
+          whileHover={
+            !isOpening && !reduceMotion
+              ? {
+                  scale: 1.055,
+                  y: -8,
+                }
+              : undefined
+          }
+          whileTap={
+            !isOpening && !reduceMotion
+              ? {
+                  scale: 0.94,
+                  rotate: -1,
+                }
+              : undefined
           }
           transition={{
-            duration: reduceMotion ? 0.1 : 0.34,
+            duration: 0.25,
             ease: "easeOut",
           }}
           className="
-            absolute
-            bottom-[54px]
-            left-1/2
-            z-50
-            -translate-x-1/2
+            relative
+            touch-manipulation
+            border-0
+            bg-transparent
+            p-0
+            outline-none
+            focus-visible:rounded-[2rem]
+            focus-visible:ring-4
+            focus-visible:ring-[var(--wine)]/20
+            disabled:cursor-default
           "
         >
-          <motion.div
-            animate={
-              !isOpening && !reduceMotion
-                ? {
-                    scale: [1, 1.045, 1],
-                  }
-                : undefined
-            }
-            transition={{
-              duration: 2.4,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
+          <Image
+            src="/sobre.webp"
+            alt="Sobre cerrado"
+            width={720}
+            height={620}
+            priority
+            draggable={false}
             className="
-              flex
-              size-16
-              items-center
-              justify-center
-              rounded-full
-              border-[3px]
-              border-[#f3e3d4]
-              bg-[#7a2e48]
-              text-white
-              shadow-[0_10px_25px_rgba(122,46,72,0.34)]
+              h-auto
+              w-[340px]
+              max-w-[88vw]
+              select-none
+              object-contain
+              drop-shadow-[0_24px_30px_rgba(72,42,33,0.22)]
             "
-          >
-            <span className="font-romantic text-xl font-semibold tracking-[0.08em]">
-              DN
-            </span>
-          </motion.div>
-        </motion.div>
+          />
+        </motion.button>
+      </motion.div>
 
-        {/* Subtítulo inferior */}
-        <motion.p
-          initial={false}
-          animate={
-            isOpening
+      {/* Texto inferior */}
+      <motion.p
+        initial={false}
+        animate={
+          isOpening
+            ? {
+                opacity: 0,
+                y: 8,
+              }
+            : isHovered || isFocused
               ? {
-                  opacity: 0,
-                  y: 8,
-                }
-              : {
-                  opacity: 1,
+                  opacity: 0.9,
                   y: 0,
                 }
-          }
-          transition={{
-            duration: reduceMotion ? 0.1 : 0.3,
-          }}
-          className="
-            pointer-events-none
-            absolute
-            bottom-[18px]
-            left-1/2
-            z-50
-            w-[250px]
-            -translate-x-1/2
-            text-center
-            text-[10px]
-            font-medium
-            uppercase
-            tracking-[0.34em]
-            text-[#856b5d]
-          "
-        >
-          04 de agosto de 2026
-        </motion.p>
-      </motion.div>
-    </motion.button>
+              : {
+                  opacity: [
+                    0.45,
+                    1,
+                    0.45,
+                  ],
+                  y: [
+                    0,
+                    -3,
+                    0,
+                  ],
+                }
+        }
+        transition={
+          isHovered || isFocused
+            ? {
+                duration: 0.2,
+              }
+            : {
+                duration: 1.7,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }
+        }
+        className="
+          pointer-events-none
+          absolute
+          bottom-0
+          left-1/2
+          z-20
+          -translate-x-1/2
+          whitespace-nowrap
+          text-xs
+          font-semibold
+          uppercase
+          tracking-[0.25em]
+          text-[var(--wine)]
+        "
+      >
+        {isHovered || isFocused
+          ? "Ábreme"
+          : "Pulsa para abrir"}
+      </motion.p>
+    </div>
   );
 }
 
-/**
- * Confeti más abundante, dividido en varias ráfagas
- * para cubrir tanto los laterales como la parte superior.
- */
 function launchBirthdayConfetti() {
   const colors = [
     "#7a3346",
@@ -672,10 +641,9 @@ function launchBirthdayConfetti() {
     scalar: 1,
   };
 
-  // Ráfaga izquierda
   void confetti({
     ...baseOptions,
-    particleCount: 100,
+    particleCount: 90,
     spread: 82,
     startVelocity: 42,
     angle: 62,
@@ -685,10 +653,9 @@ function launchBirthdayConfetti() {
     },
   });
 
-  // Ráfaga derecha
   void confetti({
     ...baseOptions,
-    particleCount: 100,
+    particleCount: 90,
     spread: 82,
     startVelocity: 42,
     angle: 118,
@@ -698,11 +665,10 @@ function launchBirthdayConfetti() {
     },
   });
 
-  // Explosión central
   window.setTimeout(() => {
     void confetti({
       ...baseOptions,
-      particleCount: 85,
+      particleCount: 75,
       spread: 115,
       startVelocity: 35,
       origin: {
@@ -710,13 +676,12 @@ function launchBirthdayConfetti() {
         y: 0.42,
       },
     });
-  }, 160);
+  }, 180);
 
-  // Lluvia superior
   window.setTimeout(() => {
     void confetti({
       ...baseOptions,
-      particleCount: 75,
+      particleCount: 60,
       spread: 125,
       startVelocity: 22,
       gravity: 0.7,
@@ -725,19 +690,5 @@ function launchBirthdayConfetti() {
         y: 0.08,
       },
     });
-  }, 380);
-
-  // Ráfaga final
-  window.setTimeout(() => {
-    void confetti({
-      ...baseOptions,
-      particleCount: 60,
-      spread: 95,
-      startVelocity: 30,
-      origin: {
-        x: 0.5,
-        y: 0.58,
-      },
-    });
-  }, 650);
+  }, 400);
 }
