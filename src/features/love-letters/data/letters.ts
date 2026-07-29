@@ -101,6 +101,14 @@ export const loveLetters: LoveLetter[] = [
               "Recuerdo este momento cuando solo me contaste que harían una reunión familiar y la foto que me enviaste en el espejo roto de la Chata; yo solo podía pensar en lo fabulosa que te veías y lo mucho que me gustas.",
             image: "/photos/timeline/espejoroto.webp",
           },
+          {
+            id: "aprobacion-familiar",
+            date: "3 de febrero de 2024",
+            title: "La aprobación familiar y el primer baile",
+            description:
+              "Recuerdo esa noche cuando le decías a tu tío que querías que entre un amigo tuyo y ni bien llegué me hicieron bailar.",
+            image: "/photos/timeline/espejoroto.webp",
+          },
         ],
       },
     ],
@@ -113,7 +121,7 @@ export const loveLetters: LoveLetter[] = [
     number: 2,
     title: "El canelazo y el público que alentaba al primer beso",
     subtitle: "Como olvidar ese momento que nos unió para siempre",
-    date: "24 de noviembre de 2023",
+    date: "25 de noviembre de 2023",
     coverImage: "/photos/covers/portada-beso.webp",
     introduction:
       "No solamente recuerdo el lugar, recuerdo la felicidad de compartirlo contigo.",
