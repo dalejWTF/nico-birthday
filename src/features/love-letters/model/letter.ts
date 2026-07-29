@@ -81,6 +81,8 @@ export interface GalleryImage {
   src: string;
   alt: string;
   caption?: string;
+  rotation?: 0 | 90 | 180 | 270;
+  fit?: "auto" | "contain" | "cover";
 }
 
 export interface RelationshipCounterContentBlock {

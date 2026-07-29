@@ -1,6 +1,6 @@
-import Image from "next/image";
 import { Camera } from "lucide-react";
 
+import { AdaptiveImage } from "@/shared/ui/image/AdaptiveImage";
 import { ImageCarousel } from "@/shared/ui/swiper/ImageCarousel";
 
 import type { GalleryContentBlock } from "../../model/letter";
@@ -44,46 +44,56 @@ export function GalleryBlock({
               : "grid grid-cols-2 gap-3 md:gap-5"
           }
         >
-          {block.images.map((image) => (
-            <figure
-              key={image.id}
-              className={
-                block.variant === "chat"
-                  ? "mx-auto w-full max-w-sm"
-                  : ""
-              }
-            >
-              <div
+          {block.images.map((image) => {
+            const isChat = block.variant === "chat";
+
+            const aspectRatio = isChat
+              ? 9 / 16
+              : 4 / 5;
+
+            return (
+              <figure
+                key={image.id}
                 className={
-                  block.variant === "chat"
-                    ? "relative aspect-[9/16] overflow-hidden rounded-3xl border border-black/5 bg-white shadow-lg"
-                    : "relative aspect-[4/5] overflow-hidden rounded-2xl"
+                  isChat
+                    ? "mx-auto w-full max-w-sm"
+                    : ""
                 }
               >
-                <Image
-                  src={image.src}
-                  alt={image.alt}
-                  fill
-                  sizes={
-                    block.variant === "chat"
-                      ? "384px"
-                      : "(max-width: 768px) 50vw, 350px"
-                  }
-                  className={
-                    block.variant === "chat"
-                      ? "object-contain"
-                      : "object-cover"
-                  }
-                />
-              </div>
+                <div
+                  className={[
+                    "relative overflow-hidden border border-black/5 bg-white",
+                    isChat
+                      ? "aspect-[9/16] rounded-3xl shadow-lg"
+                      : "aspect-[4/5] rounded-2xl",
+                  ].join(" ")}
+                >
+                  <AdaptiveImage
+                    src={image.src}
+                    alt={image.alt}
+                    rotation={image.rotation}
+                    fit={
+                      isChat
+                        ? "contain"
+                        : image.fit ?? "auto"
+                    }
+                    containerAspectRatio={aspectRatio}
+                    sizes={
+                      isChat
+                        ? "384px"
+                        : "(max-width: 768px) 50vw, 350px"
+                    }
+                  />
+                </div>
 
-              {image.caption && (
-                <figcaption className="mt-3 text-center text-sm text-black/50">
-                  {image.caption}
-                </figcaption>
-              )}
-            </figure>
-          ))}
+                {image.caption && (
+                  <figcaption className="mt-3 text-center text-sm text-black/50">
+                    {image.caption}
+                  </figcaption>
+                )}
+              </figure>
+            );
+          })}
         </div>
       )}
     </section>
