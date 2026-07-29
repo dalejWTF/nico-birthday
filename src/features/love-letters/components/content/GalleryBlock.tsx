@@ -19,7 +19,7 @@ export function GalleryBlock({
           <Camera size={20} />
 
           <span className="text-xs font-semibold uppercase tracking-[0.22em]">
-            Nuestros recuerdos
+            Momentos importantes
           </span>
         </div>
 

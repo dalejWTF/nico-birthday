@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { createPortal } from "react-dom";
+
 import {
   ChevronDown,
   Heart,
@@ -130,14 +132,14 @@ export function TimelineBlock({
                   initial={
                     reduceMotion
                       ? {
-                          opacity: 0,
-                        }
+                        opacity: 0,
+                      }
                       : {
-                          opacity: 0,
-                          x: showOnLeft
-                            ? -25
-                            : 25,
-                        }
+                        opacity: 0,
+                        x: showOnLeft
+                          ? -25
+                          : 25,
+                      }
                   }
                   whileInView={{
                     opacity: 1,
@@ -199,10 +201,9 @@ export function TimelineBlock({
                             text-[var(--wine)]
                             transition-transform
                             duration-300
-                            ${
-                              isOpen
-                                ? "rotate-180"
-                                : ""
+                            ${isOpen
+                              ? "rotate-180"
+                              : ""
                             }
                           `}
                         />
@@ -216,12 +217,12 @@ export function TimelineBlock({
                             initial={
                               reduceMotion
                                 ? {
-                                    opacity: 0,
-                                  }
+                                  opacity: 0,
+                                }
                                 : {
-                                    height: 0,
-                                    opacity: 0,
-                                  }
+                                  height: 0,
+                                  opacity: 0,
+                                }
                             }
                             animate={{
                               height: "auto",
@@ -230,12 +231,12 @@ export function TimelineBlock({
                             exit={
                               reduceMotion
                                 ? {
-                                    opacity: 0,
-                                  }
+                                  opacity: 0,
+                                }
                                 : {
-                                    height: 0,
-                                    opacity: 0,
-                                  }
+                                  height: 0,
+                                  opacity: 0,
+                                }
                             }
                             transition={{
                               duration:
@@ -357,134 +358,111 @@ export function TimelineBlock({
         </div>
       </section>
 
-      {/* Visor de imagen a pantalla completa */}
-      <AnimatePresence>
-        {selectedImage && (
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-label={`Vista ampliada de ${selectedImage.alt}`}
-            initial={{
-              opacity: 0,
-            }}
-            animate={{
-              opacity: 1,
-            }}
-            exit={{
-              opacity: 0,
-            }}
-            transition={{
-              duration: reduceMotion ? 0 : 0.25,
-            }}
-            onClick={closeImage}
-            className="
-              fixed
-              inset-0
-              z-[100]
-              flex
-              cursor-zoom-out
-              items-center
-              justify-center
-              bg-black/85
-              p-4
-              backdrop-blur-sm
-              md:p-10
-            "
-          >
-            {/* Botón de cerrar */}
-            <button
-              type="button"
-              onClick={(event) => {
-                event.stopPropagation();
-                closeImage();
-              }}
-              aria-label="Cerrar imagen ampliada"
+      {/* Visor de imagen a pantalla completa usando React Portal */}
+      {typeof document !== "undefined" && createPortal(
+        <AnimatePresence>
+          {selectedImage && (
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label={`Vista ampliada de ${selectedImage.alt}`}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reduceMotion ? 0 : 0.25 }}
+              onClick={closeImage}
               className="
-                absolute
-                right-4
-                top-4
-                z-20
+                fixed
+                inset-0
+                z-[100]
                 flex
-                size-12
+                cursor-zoom-out
                 items-center
                 justify-center
-                rounded-full
-                border-0
-                bg-white/90
-                text-black
-                shadow-lg
-                transition-transform
-                hover:scale-105
-                focus-visible:outline-none
-                focus-visible:ring-2
-                focus-visible:ring-white
-                md:right-8
-                md:top-8
+                bg-black/85
+                p-4
+                backdrop-blur-sm
+                md:p-10
               "
             >
-              <X size={24} />
-            </button>
+              {/* Botón de cerrar */}
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  closeImage();
+                }}
+                aria-label="Cerrar imagen ampliada"
+                className="
+                  absolute
+                  right-4
+                  top-4
+                  z-20
+                  flex
+                  size-12
+                  items-center
+                  justify-center
+                  rounded-full
+                  border-0
+                  bg-white/90
+                  text-black
+                  shadow-lg
+                  transition-transform
+                  hover:scale-105
+                  focus-visible:outline-none
+                  focus-visible:ring-2
+                  focus-visible:ring-white
+                  md:right-8
+                  md:top-8
+                "
+              >
+                <X size={24} />
+              </button>
 
-            {/* Contenedor de la imagen */}
-            <motion.div
-              initial={
-                reduceMotion
-                  ? {
-                      opacity: 0,
-                    }
-                  : {
-                      opacity: 0,
-                      scale: 0.9,
-                      y: 20,
-                    }
-              }
-              animate={{
-                opacity: 1,
-                scale: 1,
-                y: 0,
-              }}
-              exit={
-                reduceMotion
-                  ? {
-                      opacity: 0,
-                    }
-                  : {
-                      opacity: 0,
-                      scale: 0.92,
-                      y: 15,
-                    }
-              }
-              transition={{
-                duration: reduceMotion
-                  ? 0
-                  : 0.3,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              onClick={(event) => {
-                event.stopPropagation();
-              }}
-              className="
-                relative
-                h-[85vh]
-                w-full
-                max-w-6xl
-                cursor-default
-                overflow-hidden
-                rounded-2xl
-              "
-            >
-              <Image
-                src={selectedImage.src}
-                alt={selectedImage.alt}
-                fill
-                priority
-                sizes="100vw"
-                className="object-contain"
-              />
+              {/* Contenedor de la imagen */}
+              <motion.div
+                initial={
+                  reduceMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, scale: 0.9, y: 20 }
+                }
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={
+                  reduceMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, scale: 0.92, y: 15 }
+                }
+                transition={{
+                  duration: reduceMotion ? 0 : 0.3,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                onClick={(event) => {
+                  event.stopPropagation();
+                }}
+                className="
+                  relative
+                  h-[85vh]
+                  w-full
+                  max-w-6xl
+                  cursor-default
+                  overflow-hidden
+                  rounded-2xl
+                "
+              >
+                <Image
+                  src={selectedImage.src}
+                  alt={selectedImage.alt}
+                  fill
+                  priority
+                  sizes="100vw"
+                  className="object-contain"
+                />
+              </motion.div>
             </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          )}
+        </AnimatePresence>,
+        document.body // <-- Aquí le indicamos que lo renderice en el <body>
+      )}
     </>
   );
 }

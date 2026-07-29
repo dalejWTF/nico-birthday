@@ -22,42 +22,6 @@ export const romanticExtraLetter: LoveLetter = {
         "Y todavía siento que apenas estamos comenzando.",
     },
     {
-      id: "lugares-importantes",
-      type: "memory-map",
-      title: "Lugares que guardan nuestra historia",
-      description:
-        "No son únicamente lugares. Son escenarios donde una parte de nosotros quedó para siempre.",
-      memories: [
-        {
-          id: "lugar-primer-mensaje",
-          date: "19 de octubre de 2023",
-          title: "Donde todo comenzó",
-          place: "Una conversación inesperada",
-          description:
-            "Sin planearlo, una conversación cualquiera terminó moviendo los hilos que nos unirían.",
-          image: "/photos/memories/inicio.webp",
-        },
-        {
-          id: "lugar-basket",
-          date: "4 de noviembre de 2023",
-          title: "La excusa perfecta",
-          place: "La cancha de basket",
-          description:
-            "El lugar donde empezamos a conocernos mejor y descubrimos que había algo especial entre nosotros.",
-          image: "/photos/memories/basket.webp",
-        },
-        {
-          id: "lugar-primer-beso",
-          date: "24 de noviembre de 2023",
-          title: "El beso que cambió todo",
-          place: "Nuestro canelazo",
-          description:
-            "Ese momento confirmó lo que ambos sentíamos y abrió la puerta a todo lo que vino después.",
-          image: "/photos/memories/primer-beso.webp",
-        },
-      ],
-    },
-    {
       id: "razones-para-elegirte",
       type: "reasons",
       title: "Razones por las que te elegiría otra vez",

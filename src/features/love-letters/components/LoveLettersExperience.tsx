@@ -33,16 +33,16 @@ export function LoveLettersExperience() {
 
   const headerContent = deckIsVisible
     ? {
-      eyebrow: "UN REGALO PARA TI",
-      title: "Cartas de nuestra historia",
+      eyebrow: "UN REGALITO PARA TI",
+      title: "Como conocí a este precioso ser de luz",
       description:
-        "Desliza para recorrer nuestros recuerdos y toca una carta para descubrir lo que guarda.",
+        "Desliza para recorrer los recuerdos y toca una carta para descubrir lo que guarda.",
     }
     : {
       eyebrow: "FELIZ CUMPLEAÑOS, MI AMOR",
       title: "Tengo algo para ti",
       description:
-        "Preparé este pequeño regalo para recordar algunos de los momentos más importantes de nuestra historia.",
+        "Preparé este pequeño regalo para que veas nuestra historia contada desde mi punto de vista.",
     };
 
   /*
