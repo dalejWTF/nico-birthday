@@ -107,7 +107,7 @@ export const loveLetters: LoveLetter[] = [
             title: "La aprobación familiar y el primer baile",
             description:
               "Recuerdo esa noche cuando le decías a tu tío que querías que entre un amigo tuyo y ni bien llegué me hicieron bailar.",
-            image: "/photos/timeline/espejoroto.webp",
+            image: "/photos/timeline/3febrero.webp",
           },
         ],
       },
@@ -500,6 +500,6 @@ export const loveLetters: LoveLetter[] = [
     title: "Solo para ti",
     subtitle: "Hay palabras que únicamente tú debes leer",
     date: "Una carta desde mi corazón",
-    coverImage: "/photos/covers/secret-letter.webp",
+    coverImage: "/photos/covers/topsecret.webp",
   },
 ];

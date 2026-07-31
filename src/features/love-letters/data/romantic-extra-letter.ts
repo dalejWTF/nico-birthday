@@ -7,7 +7,7 @@ export const romanticExtraLetter: LoveLetter = {
   title: "Lo vivido y todo lo que nos espera",
   subtitle: "Una pausa antes de llegar a la última carta",
   date: "Nuestra historia continúa",
-  coverImage: "/photos/covers/future-cover.webp",
+  coverImage: "/photos/covers/lovivido.webp",
   introduction:
     "Hasta ahora te he mostrado algunos recuerdos, pero mi parte favorita sigue siendo todo lo que aún nos falta por vivir.",
   content: [
@@ -62,8 +62,8 @@ export const romanticExtraLetter: LoveLetter = {
       title: "Cierra los ojos y escúchame",
       description:
         "Hay palabras que quería decirte con mi propia voz. Busca un lugar tranquilo y presiona reproducir.",
-      src: "/audios/mensaje-para-ti.mp3",
-      poster: "/photos/audio/nuestra-foto.webp",
+      src: "/audio/mensaje-para-ti.mp3",
+      poster: "/photos/covers/lovivido.webp",
       finalMessage:
         "Te elegiría en esta vida y en todas las que pudieran existir.",
     },

@@ -52,10 +52,21 @@ export function ImageCarousel({
             setActiveIndex(swiper.realIndex);
           }}
           className="gallery-carousel"
+          /* 
+           * NUEVO: Modificamos el color nativo de las flechas de Swiper
+           * utilizando tu variable CSS de color vino.
+           */
+          style={{
+            "--swiper-navigation-color": "var(--wine)",
+          } as React.CSSProperties}
         >
           {images.map((image, index) => (
             <SwiperSlide key={image.id}>
-              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-3xl border border-black/5 bg-white">
+              {/* 
+               * NUEVO: Cambiamos "bg-white border border-black/5" por "bg-transparent".
+               * Esto hace que el fondo adopte automáticamente el beige de la tarjeta.
+               */}
+              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-3xl bg-transparent">
                 <AdaptiveImage
                   src={image.src}
                   alt={image.alt}

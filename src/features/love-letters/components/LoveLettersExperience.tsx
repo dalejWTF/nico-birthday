@@ -28,6 +28,32 @@ export function LoveLettersExperience() {
   const { playMusic } =
     useBackgroundMusic();
 
+
+  // ---------------------------------------------------------
+  // NUEVO: Intentar reproducir música al cargar la página
+  // ---------------------------------------------------------
+  useEffect(() => {
+    // 1. Intentamos reproducir inmediatamente
+    void playMusic();
+
+    // 2. Fallback: Si el navegador bloqueó el autoplay, 
+    // reproducimos en la primera interacción en cualquier parte de la página
+    const handleFirstInteraction = () => {
+      void playMusic();
+      // Una vez que suena, quitamos los eventos para no llamarlo innecesariamente
+      document.removeEventListener("click", handleFirstInteraction);
+      document.removeEventListener("touchstart", handleFirstInteraction);
+    };
+
+    document.addEventListener("click", handleFirstInteraction);
+    document.addEventListener("touchstart", handleFirstInteraction);
+
+    return () => {
+      document.removeEventListener("click", handleFirstInteraction);
+      document.removeEventListener("touchstart", handleFirstInteraction);
+    };
+  }, [playMusic]);
+  
   const deckIsVisible =
     envelopeStage === "opened";
 
@@ -148,7 +174,7 @@ export function LoveLettersExperience() {
           isOpen={isEnvelopeOpen}
           onOpen={() => {
             setIsEnvelopeOpen(true);
-            void playMusic();
+//            void playMusic();
           }}
           onStageChange={setEnvelopeStage}
         >

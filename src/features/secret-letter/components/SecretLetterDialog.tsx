@@ -348,9 +348,7 @@ export function SecretLetterDialog({
                     </button>
 
                     <p className="mt-5 text-xs leading-5 text-black/40">
-                      Pista: puede ser una fecha,
-                      un lugar o una palabra que
-                      solamente nosotros conocemos.
+                      Pista: Acércame la matricula del carro
                     </p>
                   </motion.form>
                 )}

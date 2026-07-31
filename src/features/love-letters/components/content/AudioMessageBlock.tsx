@@ -1,10 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Heart, Pause, Play, RotateCcw, Volume2 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
+// NUEVO: Importamos tu hook del contexto de música
+import { useBackgroundMusic } from "@/features/audio/components/BackgroundMusicProvider";
 import type { AudioContentBlock } from "../../model/letter";
 
 interface AudioMessageBlockProps {
@@ -28,10 +30,20 @@ export function AudioMessageBlock({
   const audioRef = useRef<HTMLAudioElement>(null);
   const reduceMotion = useReducedMotion();
 
+  // NUEVO: Obtenemos las funciones para controlar la música de fondo
+  const { pauseForMedia, resumeAfterMedia } = useBackgroundMusic();
+
   const [isPlaying, setIsPlaying] = useState(false);
   const [hasEnded, setHasEnded] = useState(false);
   const [duration, setDuration] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
+
+  // NUEVO: Limpieza por si el componente se desmonta (cierran la carta) mientras suena el audio
+  useEffect(() => {
+    return () => {
+      void resumeAfterMedia();
+    };
+  }, [resumeAfterMedia]);
 
   async function togglePlayback() {
     const audio = audioRef.current;
@@ -146,13 +158,19 @@ export function AudioMessageBlock({
             onPlay={() => {
               setIsPlaying(true);
               setHasEnded(false);
+              // NUEVO: Pausar la música de fondo al iniciar
+              pauseForMedia();
             }}
             onPause={() => {
               setIsPlaying(false);
+              // NUEVO: Reanudar la música de fondo al pausar
+              void resumeAfterMedia();
             }}
             onEnded={() => {
               setIsPlaying(false);
               setHasEnded(true);
+              // Nota: onPause también se dispara cuando termina el audio (onEnded), 
+              // por lo que resumeAfterMedia() ya se habrá ejecutado.
             }}
           />
 
